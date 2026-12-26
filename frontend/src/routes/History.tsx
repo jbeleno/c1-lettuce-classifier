@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { getHistory } from '../api'
 import type { PredictionRow, LettuceClass } from '../types'
@@ -11,25 +11,29 @@ const LIMITS = [10, 25, 50, 100] as const
 
 export function History() {
   const [rows, setRows] = useState<PredictionRow[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loadedQuery, setLoadedQuery] = useState('')
+  const [reloads, setReloads] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [label, setLabel] = useState<string>('')
   const [model, setModel] = useState<string>('')
   const [limit, setLimit] = useState<number>(50)
 
-  const refresh = useCallback(() => {
-    setLoading(true); setError(null)
+  const query = JSON.stringify([limit, label, model, reloads])
+  const loading = loadedQuery !== query
+  const refresh = () => setReloads((n) => n + 1)
+
+  useEffect(() => {
+    let stale = false
     getHistory({
       limit,
       label: label || undefined,
       model: model || undefined,
     })
-      .then(setRows)
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoading(false))
-  }, [limit, label, model])
-
-  useEffect(() => { refresh() }, [refresh])
+      .then((loaded) => { if (!stale) { setRows(loaded); setError(null) } })
+      .catch((e: Error) => { if (!stale) setError(e.message) })
+      .finally(() => { if (!stale) setLoadedQuery(query) })
+    return () => { stale = true }
+  }, [limit, label, model, query])
 
   return (
     <div className="flex flex-col gap-4">

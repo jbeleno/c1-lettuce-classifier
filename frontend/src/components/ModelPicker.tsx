@@ -18,7 +18,6 @@ export function ModelPicker({ value, onChange, allowDefault = true }: Props) {
 
   useEffect(() => {
     let abort = false
-    setLoading(true)
     listModels()
       .then((m) => { if (!abort) setModels(m) })
       .catch((e: Error) => { if (!abort) setError(e.message) })

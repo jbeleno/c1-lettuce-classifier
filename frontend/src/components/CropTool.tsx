@@ -38,18 +38,29 @@ const MIN_SIZE_PX = 32
 export function CropTool({ blob, onConfirm, onCancel }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
-  const [src, setSrc] = useState<string>('')
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null)
+  const [shownWidth, setShownWidth] = useState(0)
   const [crop, setCrop] = useState<Crop | null>(null)
   const [drag, setDrag] = useState<DragState | null>(null)
   const [working, setWorking] = useState(false)
 
   // Hold the URL while we use it, revoke on unmount
   useEffect(() => {
+    const img = imgRef.current
+    if (!img) return
     const url = URL.createObjectURL(blob)
-    setSrc(url)
+    img.src = url
     return () => URL.revokeObjectURL(url)
   }, [blob])
+
+  // The crop box is drawn over the image, so it has to follow its size on screen
+  useEffect(() => {
+    const img = imgRef.current
+    if (!img) return
+    const observer = new ResizeObserver(() => setShownWidth(img.clientWidth))
+    observer.observe(img)
+    return () => observer.disconnect()
+  }, [])
 
   const onImgLoad = () => {
     const img = imgRef.current
@@ -68,11 +79,7 @@ export function CropTool({ blob, onConfirm, onCancel }: Props) {
     })
   }
 
-  const pxPerImg = useCallback((): number => {
-    const img = imgRef.current
-    if (!img || !natural) return 1
-    return img.clientWidth / natural.w
-  }, [natural])
+  const scale = natural && shownWidth ? shownWidth / natural.w : 1
 
   // ── Pointer handlers ────────────────────────────────────────────────────
   const onPointerDown = (
@@ -94,7 +101,6 @@ export function CropTool({ blob, onConfirm, onCancel }: Props) {
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag || !natural || !crop) return
-    const scale = pxPerImg()
     const dx = (e.clientX - drag.startClientX) / scale
     const dy = (e.clientY - drag.startClientY) / scale
     const next = applyDelta(drag.startCrop, drag.mode, dx, dy, natural)
@@ -150,7 +156,6 @@ export function CropTool({ blob, onConfirm, onCancel }: Props) {
       >
         <img
           ref={imgRef}
-          src={src}
           alt="Image being framed for prediction"
           onLoad={onImgLoad}
           className="block w-full"
@@ -160,7 +165,7 @@ export function CropTool({ blob, onConfirm, onCancel }: Props) {
         {ready && crop && (
           <CropOverlay
             crop={crop}
-            scale={pxPerImg()}
+            scale={scale}
             onMoveStart={(e) => onPointerDown(e, { kind: 'move' })}
             onResizeStart={(corner, e) =>
               onPointerDown(e, { kind: 'resize', corner })
