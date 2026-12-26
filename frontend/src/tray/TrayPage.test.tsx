@@ -64,7 +64,11 @@ test('a pod of a sample shows what people said', async () => {
   const panel = screen.getByRole('region', { name: 'Pod 2' })
   expect(within(panel).getByText(/said “Young”/)).toBeVisible()
   expect(within(panel).getByText(/not sure: look at it yourself/)).toBeVisible()
-  const best = panel.querySelector<HTMLElement>('[data-best=true] .fill')
+  expect(screen.queryByRole('region', { name: 'Pod 1' })).toBeNull()
+  await userEvent.click(document.querySelectorAll('.photo .mark')[0])
+  expect(screen.getByRole('region', { name: 'Pod 1' })).toBeVisible()
+  await userEvent.click(document.querySelectorAll('.photo .mark')[1])
+  const best = screen.getByRole('region', { name: 'Pod 2' }).querySelector<HTMLElement>('[data-best=true] .fill')
   expect(best?.style.width).toBe('90%')
 })
 

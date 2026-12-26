@@ -74,10 +74,6 @@ export function PodRing({ pod, number, selected, onSelect, onMove, onRemove }: P
       onPointerUp={() => (drag.current = null)}
       onPointerCancel={() => (drag.current = null)}
       onKeyDown={press}
-    >
-      <span className="mark" aria-hidden>
-        {problem ? '!' : reading ? describe(reading.label).mark : ''}
-      </span>
-    </button>
+    />
   )
 }

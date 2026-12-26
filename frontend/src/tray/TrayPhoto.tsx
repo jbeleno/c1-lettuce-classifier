@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { squareAt } from './boxes'
+import { PodMark } from './PodMark'
 import { PodRing } from './PodRing'
 import type { TrayTools } from './useTray'
 
@@ -33,6 +34,9 @@ export function TrayPhoto({ tools, podSize }: Props) {
           onMove={(box) => tools.move(pod, box)}
           onRemove={() => tools.remove(pod.key)}
         />
+      ))}
+      {pods.map((pod) => (
+        <PodMark key={pod.key} pod={pod} onSelect={() => tools.select(pod.key)} />
       ))}
     </div>
   )
