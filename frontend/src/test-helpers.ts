@@ -21,7 +21,7 @@ type Answerer = (path: string, options?: RequestInit) => unknown
 /** Answers the requests of the page. An Error stands for a server that is not there. */
 export function answerWith(answerer: Answerer) {
   const fetch = vi.fn(async (path: string, options?: RequestInit) => {
-    const answer = answerer(path, options)
+    const answer = await answerer(path, options)
     if (answer instanceof Error) throw answer
     if (answer instanceof Response) return answer
     if (answer instanceof Blob) return { ok: true, blob: async () => answer } as Response

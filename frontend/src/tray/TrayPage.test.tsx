@@ -18,12 +18,18 @@ const samples = {
 }
 
 let readTray: (form: FormData) => unknown
+let removed: string[]
 
 beforeEach(() => {
+  removed = []
   readTray = () => ({ id: null, readings: [reading('Ready'), reading('pod', { sure: false })] })
   answerWith((path, options) => {
     if (path === '/samples/samples.json') return samples
     if (path === '/samples/one.jpg') return new Blob(['photo'])
+    if (options?.method === 'DELETE') {
+      removed.push(path)
+      return new Response(null, { status: 204 })
+    }
     if (path.startsWith('/api/readings/')) {
       return reading('Ready', { corrected: JSON.parse(options?.body as string).stage })
     }
@@ -118,42 +124,34 @@ test('a ring moves with the keyboard and only the last place is read', async () 
 
 test('the history keeps one reading per pod, wherever its ring went', async () => {
   await openOwnPhoto()
-  const kept = new Set<number>()
-  const usual = globalThis.fetch
-  vi.stubGlobal('fetch', (path: string, options?: RequestInit) => {
-    if (options?.method !== 'DELETE') return usual(path, options)
-    kept.delete(Number(path.split('/').at(-1)))
-    return Promise.resolve(new Response(null, { status: 204 }))
-  })
-  readTray = () => {
-    const id = Math.max(0, ...kept) + 1
-    kept.add(id)
-    return { id, readings: [reading('Ready', { id })] }
-  }
+  let id = 0
+  readTray = () => ({ id: ++id, readings: [reading('Ready', { id })] })
   await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
+  fireEvent.keyDown(await screen.findByRole('button', { name: /^Pod 1: Ready/ }), { key: 'ArrowRight' })
+  await waitFor(() => expect(removed).toEqual(['/api/readings/1']))
+  fireEvent.keyDown(await screen.findByRole('button', { name: /^Pod 1: Ready/ }), { key: 'Delete' })
+  await waitFor(() => expect(removed).toEqual(['/api/readings/1', '/api/readings/2']))
+})
+
+test('what a person said of a pod stays in the history when its ring moves', async () => {
+  await openOwnPhoto()
+  readTray = () => ({ id: 1, readings: [reading('Ready', { id: 1 })] })
   await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
-  const ring = await screen.findByRole('button', { name: /^Pod 1: Ready/ })
-  fireEvent.keyDown(ring, { key: 'ArrowRight' })
-  await waitFor(() => expect(kept).toEqual(new Set([2, 3])))
-  fireEvent.keyDown(screen.getByRole('button', { name: /^Pod 1/ }), { key: 'Delete' })
-  await waitFor(() => expect(kept).toEqual(new Set([2])))
+  await userEvent.selectOptions(await screen.findByLabelText('It really is'), 'young')
+  await waitFor(() => expect(screen.getByLabelText('It really is')).toHaveValue('young'))
+  fireEvent.keyDown(screen.getByRole('button', { name: /^Pod 1: Ready/ }), { key: 'ArrowRight' })
+  await screen.findByRole('button', { name: /^Pod 1: Ready/ })
+  expect(removed).toEqual([])
 })
 
 test('an answer that arrives after its ring moved leaves the history too', async () => {
   await openOwnPhoto()
-  const usual = globalThis.fetch
-  const removed: string[] = []
-  let arrive: (response: Response) => void = () => undefined
-  vi.stubGlobal('fetch', (path: string, options?: RequestInit) => {
-    if (options?.method !== 'DELETE') return new Promise<Response>((done) => (arrive = done))
-    removed.push(path)
-    return Promise.resolve(new Response(null, { status: 204 }))
-  })
+  let arrive: (tray: unknown) => void = () => undefined
+  readTray = () => new Promise((done) => (arrive = done))
   await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
   fireEvent.keyDown(screen.getByRole('button', { name: /^Pod 1/ }), { key: 'ArrowRight' })
-  await act(async () => arrive(new Response(JSON.stringify({ id: 7, readings: [reading('Ready', { id: 7 })] }))))
-  expect(removed).toEqual(['/api/readings/7'])
-  vi.stubGlobal('fetch', usual)
+  await act(async () => arrive({ id: 7, readings: [reading('Ready', { id: 7 })] }))
+  await waitFor(() => expect(removed).toEqual(['/api/readings/7']))
 })
 
 test('when the reader does not answer it says so, and it can be tried again', async () => {
