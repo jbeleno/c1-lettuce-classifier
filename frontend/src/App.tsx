@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { HistoryPage } from './history/HistoryPage'
 import { TrayPage } from './tray/TrayPage'
+import { useTray } from './tray/useTray'
 import { TrustPage } from './trust/TrustPage'
 
 const PAGES = [
@@ -10,6 +11,8 @@ const PAGES = [
 ]
 
 export default function App() {
+  // Here and not in its page, so that a photo and its rings are still there after a look at the history.
+  const tray = useTray()
   const [path, setPath] = useState(window.location.pathname)
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export default function App() {
           ))}
         </ul>
       </nav>
-      <Page />
+      <Page tools={tray} />
     </>
   )
 }

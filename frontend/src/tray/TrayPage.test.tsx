@@ -4,6 +4,9 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Reading } from '../shared/api'
 import { answerWith, reading, refusal } from '../test-helpers'
 import { TrayPage } from './TrayPage'
+import { useTray } from './useTray'
+
+const Page = () => <TrayPage tools={useTray()} />
 
 const places = [
   { x: 0.2, y: 0.5, width: 0.2, height: 0.2, marked: 'Ready' },
@@ -36,7 +39,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 async function openOwnPhoto() {
-  render(<TrayPage />)
+  render(<Page />)
   await screen.findByRole('button', { name: /^Pod 1: Ready/ })
   await userEvent.upload(screen.getByLabelText('Use your own photo'), new File(['x'], 'mine.png', { type: 'image/png' }))
   await screen.findByText(/Tap each pod/)
@@ -46,7 +49,7 @@ test('the first tray is read without touching anything, and leaves no trace', as
   const forms: FormData[] = []
   const answer = readTray
   readTray = (form) => (forms.push(form), answer(form))
-  render(<TrayPage />)
+  render(<Page />)
   expect(await screen.findByRole('button', { name: /^Pod 1: Ready, 90.%$/ })).toBeVisible()
   expect(screen.getByRole('button', { name: /^Pod 2: Sown, 90.%, not sure$/ })).toBeVisible()
   expect(screen.getByText(/1 with a dashed ring/)).toBeVisible()
@@ -56,7 +59,7 @@ test('the first tray is read without touching anything, and leaves no trace', as
 })
 
 test('a pod of a sample shows what people said', async () => {
-  render(<TrayPage />)
+  render(<Page />)
   await userEvent.click(await screen.findByRole('button', { name: /^Pod 2/ }))
   const panel = screen.getByRole('region', { name: 'Pod 2' })
   expect(within(panel).getByText(/said “Young”/)).toBeVisible()
@@ -69,7 +72,7 @@ test('the tray that was asked for last wins, even if the other one takes longer'
   samples.trays.push({ ...samples.trays[0], file: 'slow.jpg', name: 'Slow tray' })
   let arrive: (response: Response) => void = () => undefined
   const usual = globalThis.fetch
-  render(<TrayPage />)
+  render(<Page />)
   await screen.findByRole('button', { name: /^Pod 1: Ready/ })
   vi.stubGlobal('fetch', (path: string, options?: RequestInit) =>
     path === '/samples/slow.jpg' ? new Promise<Response>((done) => (arrive = done)) : usual(path, options),
@@ -152,7 +155,7 @@ test('an answer that arrives after its ring moved leaves the history too', async
 test('when the reader does not answer it says so, and it can be tried again', async () => {
   const answer = readTray
   readTray = () => new TypeError('Failed to fetch')
-  render(<TrayPage />)
+  render(<Page />)
   expect(await screen.findByRole('alert')).toHaveTextContent('The reader is not answering')
   readTray = answer
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
@@ -162,12 +165,12 @@ test('when the reader does not answer it says so, and it can be tried again', as
 
 test('the reason of a refusal reaches the person', async () => {
   readTray = () => refusal(400, 'the photo is damaged or incomplete')
-  render(<TrayPage />)
+  render(<Page />)
   expect(await screen.findByRole('alert')).toHaveTextContent('The photo is damaged or incomplete')
 })
 
 test('a file that is not a photo is explained and keeps the tray', async () => {
-  render(<TrayPage />)
+  render(<Page />)
   await screen.findByRole('button', { name: /^Pod 1: Ready/ })
   HTMLImageElement.prototype.decode = vi.fn(async () => Promise.reject(new Error('no')))
   await userEvent.upload(screen.getByLabelText('Use your own photo'), new File(['x'], 'a.png', { type: 'image/png' }))

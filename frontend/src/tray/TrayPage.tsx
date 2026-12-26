@@ -6,12 +6,11 @@ import { PodPanel } from './PodPanel'
 import { listSamples, openSample } from './samples'
 import { TrayPhoto } from './TrayPhoto'
 import { TraySummary } from './TraySummary'
-import { useTray } from './useTray'
+import type { TrayTools } from './useTray'
 
 const USUAL_SIZE = 0.16
 
-export function TrayPage() {
-  const tools = useTray()
+export function TrayPage({ tools }: { tools: TrayTools }) {
   const [samples, setSamples] = useState<Awaited<ReturnType<typeof listSamples>> | null>(null)
   const [podSize, setPodSize] = useState(USUAL_SIZE)
   const [camera, setCamera] = useState(false)
@@ -20,12 +19,12 @@ export function TrayPage() {
   const latest = useRef(0)
 
   /** Opens what was asked for last, even if something asked for before takes longer to load. */
-  async function show(load: () => Promise<Parameters<typeof tools.open>>) {
+  async function show(load: () => Promise<Parameters<typeof tools.open> | null>) {
     const turn = ++latest.current
     setProblem(null)
     try {
       const found = await load()
-      if (turn === latest.current) tools.open(...found)
+      if (found && turn === latest.current) tools.open(...found)
     } catch (cause) {
       if (turn === latest.current) setProblem(cause instanceof Error ? cause.message : 'Something went wrong')
     }
@@ -43,7 +42,7 @@ export function TrayPage() {
     void show(async () => {
       const found = await listSamples()
       setSamples(found)
-      return openSample(found.trays[0], found.credit)
+      return photo ? null : openSample(found.trays[0], found.credit)
     })
   })
 
