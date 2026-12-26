@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import sqlite3
 from contextlib import closing
@@ -57,6 +58,7 @@ def test_a_photo_of_one_pod_needs_no_box(client, tray_photo):
 def test_the_history_tells_what_was_read_and_where(client, tray_photo):
     send(client, tray_photo)
     newest, oldest = client.get("/api/history").json()
+    assert oldest["image_sha256"] == hashlib.sha256(as_file(tray_photo)).hexdigest()
     assert (newest["label"], oldest["label"]) == ("pod", "Ready")
     assert newest["tray_id"] == oldest["tray_id"]
     assert oldest["box"] == LEFT
@@ -130,12 +132,19 @@ def test_a_file_name_loses_what_postgresql_cannot_keep(client, tray_photo):
 
 
 def test_the_history_as_a_file(client, tray_photo):
-    send(client, tray_photo, name="=cmd|calc.jpg")
+    send(client, tray_photo)
     answer = client.get("/api/history.csv", params={"label": "Ready"})
     assert "attachment" in answer.headers["content-disposition"]
     (row,) = csv.DictReader(StringIO(answer.text))
     assert (row["label"], row["x"], row["corrected"]) == ("Ready", "0.25", "")
-    assert row["image_filename"] == "'=cmd|calc.jpg"
+    assert row["image_filename"] == "tray.jpg"
+
+
+@pytest.mark.parametrize("start", "=+-@")
+def test_a_file_name_does_not_run_as_a_formula_in_a_spreadsheet(client, tray_photo, start):
+    send(client, tray_photo, name=f"{start}cmd|calc.jpg")
+    rows = csv.DictReader(StringIO(client.get("/api/history.csv").text))
+    assert {row["image_filename"] for row in rows} == {f"'{start}cmd|calc.jpg"}
 
 
 @pytest.mark.parametrize(
