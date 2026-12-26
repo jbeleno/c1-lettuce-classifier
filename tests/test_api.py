@@ -177,6 +177,9 @@ def test_other_pages_cannot_use_the_reader(client, site, tray_photo):
         headers={"sec-fetch-site": "cross-site"},
     )
     assert from_other_page.status_code == 403
+    kept = send(client, tray_photo).json()["readings"][0]["id"]
+    address = f"/api/readings/{kept}"
+    assert client.delete(address, headers={"sec-fetch-site": "cross-site"}).status_code == 403
 
 
 def test_every_address_of_the_page_opens_it(client):

@@ -8,10 +8,12 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 LARGEST: Final = 16 * 1024 * 1024
 
 
-def _reason(headers: dict[bytes, bytes]) -> tuple[int, str] | None:
-    size = headers.get(b"content-length", b"")
+def _reason(method: str, headers: dict[bytes, bytes]) -> tuple[int, str] | None:
     if headers.get(b"sec-fetch-site") == b"cross-site":
         return 403, "only the page of the reader can send photos"
+    if method == "DELETE":
+        return None
+    size = headers.get(b"content-length", b"")
     if not size.isdigit():
         return 411, "say how large the photo is"
     if int(size) > LARGEST:
@@ -24,8 +26,8 @@ class Door:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http" and scope["method"] in {"POST", "PATCH"}:
-            reason = _reason(dict(scope["headers"]))
+        if scope["type"] == "http" and scope["method"] in {"POST", "PATCH", "DELETE"}:
+            reason = _reason(scope["method"], dict(scope["headers"]))
             if reason:
                 status, detail = reason
                 await JSONResponse({"detail": detail}, status)(scope, receive, send)
