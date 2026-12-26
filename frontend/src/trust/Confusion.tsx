@@ -6,7 +6,7 @@ export function Confusion({ rows, stages }: { rows: Measures['confusion']; stage
     <section>
       <h2>What it mixes up</h2>
       <p>Each row is what people said the pod was; each column, what the network answered.</p>
-      <div className="scroll">
+      <div className="scroll" role="region" aria-label="What it mixes up" tabIndex={0}>
         <table className="confusion">
           <thead>
             <tr>
@@ -27,15 +27,10 @@ export function Confusion({ rows, stages }: { rows: Measures['confusion']; stage
                   <th scope="row">{describe(stage).name}</th>
                   {ANSWERS.map((key) => {
                     const share = answers[key] / pods
-                    const strength = Math.round(share * 85)
+                    // Never so dark that the number stops being readable.
+                    const strength = Math.round(share * 50)
                     return (
-                      <td
-                        key={key}
-                        style={{
-                          background: `color-mix(in srgb, var(--main) ${strength}%, var(--card))`,
-                          color: strength > 45 ? '#fff' : undefined,
-                        }}
-                      >
+                      <td key={key} style={{ background: `color-mix(in srgb, var(--main) ${strength}%, var(--card))` }}>
                         {percent(share)}
                       </td>
                     )

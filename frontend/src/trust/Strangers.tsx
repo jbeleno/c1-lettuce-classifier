@@ -6,7 +6,7 @@ export function Strangers({ rows }: { rows: Measures['strangers'] }) {
     <section>
       <h2>If the photo is not one of these pods</h2>
       <p>It should answer “not a lettuce pod”. The last column is the failure that matters: naming a stage and being sure.</p>
-      <div className="scroll">
+      <div className="scroll" role="region" aria-label="Photos of other things" tabIndex={0}>
         <table>
           <thead>
             <tr>
