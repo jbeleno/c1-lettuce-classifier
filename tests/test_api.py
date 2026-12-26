@@ -2,6 +2,8 @@ import csv
 import hashlib
 import json
 import sqlite3
+import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from io import StringIO
 
@@ -45,6 +47,29 @@ def test_each_box_is_read_in_its_order(client, tray_photo):
     assert [r["label"] for r in answer["readings"]] == ["Ready", "pod"]
     reversed_order = send(client, tray_photo, (RIGHT, LEFT)).json()
     assert [r["label"] for r in reversed_order["readings"]] == ["pod", "Ready"]
+
+
+def test_many_photos_at_once_wait_for_their_turn(client, tray_photo, pods, monkeypatch):
+    is_open, most = [], []
+    open_photo, read = readings.open_photo, pods.read
+
+    def slow_open(content):
+        is_open.append(content)
+        most.append(len(is_open))
+        time.sleep(0.02)
+        return open_photo(content)
+
+    def last_read(crops):
+        answers = read(crops)
+        is_open.pop()
+        return answers
+
+    monkeypatch.setattr(readings, "open_photo", slow_open)
+    monkeypatch.setattr(pods, "read", last_read)
+    with ThreadPoolExecutor(8) as people:
+        answers = list(people.map(lambda _: send(client, tray_photo, keep="false"), range(8)))
+    assert [answer.status_code for answer in answers] == [200] * 8
+    assert max(most) == readings.OPEN_AT_ONCE
 
 
 def test_a_photo_of_one_pod_needs_no_box(client, tray_photo):

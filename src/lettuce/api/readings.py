@@ -3,6 +3,7 @@
 import hashlib
 import json
 from collections.abc import Sequence
+from threading import BoundedSemaphore
 from typing import Annotated, Final
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, UploadFile
@@ -17,6 +18,9 @@ from lettuce.image import UnreadablePhotoError, open_photo
 router = APIRouter()
 MOST_BYTES: Final = 15 * 1024 * 1024
 MOST_PODS: Final = 100
+# A photo of 50 million pixels takes some 400 MB while it is open. The rest wait for their turn.
+OPEN_AT_ONCE: Final = 2
+TURNS: Final = BoundedSemaphore(OPEN_AT_ONCE)
 WHOLE: Final = BoxIn(x=0.5, y=0.5, width=1, height=1)
 BOXES: Final = TypeAdapter(list[BoxIn])
 ReadingId = Annotated[int, Path(le=LARGEST_ID)]
@@ -33,6 +37,11 @@ def _boxes(boxes: Annotated[str, Form(description="JSON list of boxes")]) -> lis
 
 
 def _read(photo: UploadFile, boxes: Sequence[BoxIn], pods: Pods) -> Tray:
+    with TURNS:
+        return _read_now(photo, boxes, pods)
+
+
+def _read_now(photo: UploadFile, boxes: Sequence[BoxIn], pods: Pods) -> Tray:
     content = photo.file.read(MOST_BYTES + 1)
     if len(content) > MOST_BYTES:
         raise HTTPException(413, "the photo is larger than 15 MB")
