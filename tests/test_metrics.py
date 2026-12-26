@@ -89,7 +89,7 @@ def test_a_photo_with_weak_signs_of_every_stage_is_not_a_pod():
 def test_no_machine_takes_part_in_the_verdict_on_its_own_pods(monkeypatch):
     machines = np.repeat([f"machine {i}" for i in range(20)], 10)
     truth = np.tile(np.arange(5), 40)
-    # The first score says which pod it is, so that what each verdict was tuned with can be followed.
+    # The first score says which pod it is, to follow what each verdict was tuned with.
     scores = np.column_stack([np.arange(200.0), np.zeros((200, 5))])
     used = []
 
