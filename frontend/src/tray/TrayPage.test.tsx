@@ -95,6 +95,32 @@ test('the tray that was asked for last wins, even if the other one takes longer'
   samples.trays.pop()
 })
 
+test('while the camera is open nothing of the tray before is next to it, and closing it brings it back', async () => {
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: () => new Promise(() => undefined) } })
+  render(<Page />)
+  await userEvent.click(await screen.findByRole('button', { name: /^Pod 1: Ready/ }))
+  expect(screen.getByRole('region', { name: 'Pod 1' })).toBeVisible()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open the camera' }))
+  expect(screen.queryByRole('region')).toBeNull()
+  expect(screen.queryByText(/Tap a ring|dashed ring|It never saw this tray/)).toBeNull()
+  expect(screen.getByRole('button', { name: /First tray/ })).toHaveAttribute('aria-pressed', 'false')
+  expect(screen.getByText(/Hold the camera above the tray/)).toBeVisible()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Close the camera' }))
+  expect(screen.getByRole('region', { name: 'Pod 1' })).toBeVisible()
+  expect(screen.getByRole('region', { name: 'Pods at each stage' })).toBeVisible()
+})
+
+test('a tray that could not be read says nothing while the camera is open', async () => {
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: () => new Promise(() => undefined) } })
+  readTray = () => new TypeError('Failed to fetch')
+  render(<Page />)
+  expect(await screen.findByRole('alert')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Open the camera' }))
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
 test('tapping your own photo reads that pod, and it can be corrected', async () => {
   await openOwnPhoto()
   readTray = () => ({ id: 1, readings: [reading('Ready')] })

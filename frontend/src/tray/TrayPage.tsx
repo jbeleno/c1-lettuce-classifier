@@ -2,13 +2,18 @@ import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { Camera } from './Camera'
 import { openPhoto } from './openPhoto'
 import { PhotoPicker } from './PhotoPicker'
-import { PodPanel } from './PodPanel'
 import { listSamples, openSample } from './samples'
 import { TrayPhoto } from './TrayPhoto'
-import { TraySummary } from './TraySummary'
+import { TrayReadings } from './TrayReadings'
 import type { TrayTools } from './useTray'
 
 const USUAL_SIZE = 0.16
+
+const WHAT_TO_DO = {
+  camera: 'Hold the camera above the tray, with every pod in view.',
+  sample: 'Every ring is a pod, read by a small neural network on this computer. It never saw this tray while it learned.',
+  yours: 'Tap each pod on the photo to read it. Drag a ring to centre it.',
+}
 
 export function TrayPage({ tools }: { tools: TrayTools }) {
   const [samples, setSamples] = useState<Awaited<ReturnType<typeof listSamples>> | null>(null)
@@ -52,8 +57,8 @@ export function TrayPage({ tools }: { tools: TrayTools }) {
     if (file) showFile(file)
   }
 
-  const position = pods.findIndex((pod) => pod.key === selected)
-  const failed = pods.find((pod) => pod.problem)
+  // With the camera open, nothing of the tray before is shown next to it.
+  const failed = !camera && selected === null ? pods.find((pod) => pod.problem) : undefined
   return (
     <main className="tray" onDragOver={(event) => event.preventDefault()} onDrop={drop}>
       <div className="stage">
@@ -67,13 +72,9 @@ export function TrayPage({ tools }: { tools: TrayTools }) {
       <div className="side">
         <header>
           <h1>Which lettuces are ready?</h1>
-          <p>
-            {tools.isSample
-              ? 'Every ring is a pod, read by a small neural network on this computer. It never saw this tray while it learned.'
-              : 'Tap each pod on the photo to read it. Drag a ring to centre it.'}
-          </p>
+          <p>{WHAT_TO_DO[camera ? 'camera' : tools.isSample ? 'sample' : 'yours']}</p>
         </header>
-        {(problem ?? (position < 0 && failed?.problem)) && (
+        {(problem ?? failed?.problem) && (
           <p role="alert" className="alert">
             {problem ?? failed?.problem}{' '}
             {!problem && (
@@ -83,33 +84,10 @@ export function TrayPage({ tools }: { tools: TrayTools }) {
             )}
           </p>
         )}
-        <TraySummary pods={pods} />
-        {photo && position >= 0 ? (
-          <PodPanel key={pods[position].key} photo={photo} pod={pods[position]} number={position + 1} tools={tools} />
-        ) : (
-          <p className="hint">{pods.length > 0 ? 'Tap a ring to see that pod up close.' : 'No pods marked yet.'}</p>
-        )}
-        {photo && !tools.isSample && (
-          <div className="marking">
-            <label>
-              Size of a new ring
-              <input
-                type="range"
-                min={0.05}
-                max={0.6}
-                step={0.01}
-                value={podSize}
-                onChange={(event) => setPodSize(Number(event.target.value))}
-              />
-            </label>
-            <button type="button" onClick={() => tools.add({ x: 0.5, y: 0.5, width: podSize, height: podSize })}>
-              Add a ring in the middle
-            </button>
-          </div>
-        )}
+        {!camera && <TrayReadings tools={tools} ringSize={podSize} onRingSize={setPodSize} />}
         <PhotoPicker
           samples={samples?.trays ?? []}
-          current={photo?.url}
+          current={camera ? undefined : photo?.url}
           onSample={(sample) => {
             setCamera(false)
             void show(() => openSample(sample, samples?.credit))
