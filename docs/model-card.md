@@ -31,6 +31,6 @@ Counting how a tray is doing and deciding which pods to look at first, with came
 
 ## How far to trust it
 
-- It does not do equally well on every machine: in the worst tenth it is right on less than 85 % of the pods.
+- It does not do equally well on every machine: in the worst tenth of those with 50 pods or more, it is right on less than 85 % of them.
 - Its confidence is adjusted with machines it did not see, and is off by 3.1 points on average. On other cameras it can be further off.
 - **A photo of something else** usually gets “not a pod”: 83 % of 169 photos of animals, people, things and other plants. In 9 % it is sure of a stage, nearly always with another plant. With lettuces outside these machines it is sure of a stage in one of four, and nobody has checked whether it is the right one.

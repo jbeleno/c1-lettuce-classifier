@@ -30,8 +30,8 @@ CC BY 4.0. Fingerprint of the boxes: `164ab9d43af65c17`.
   and 5 for the larger one, which might gain something with more.
 - If the folds only keep photos together, as the course version did, the same network gets
   93.1 %: +1.5 points [+0.9 to +2.0].
-- From machine to machine: the worst tenth is below 84.7 %, the middle one is at
-  92.8 %.
+- From machine to machine, among those with 50 pods or more: the worst tenth is below
+  84.7 %, the middle one is at 92.8 %.
 
 ## By stage
 

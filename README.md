@@ -46,6 +46,10 @@ make reproduce      # downloads the photos (115 MB), trains, measures and writes
 
 [How it is organised and why](docs/architecture.md). `make reproduce` takes about three hours on an Apple laptop, most of it on the comparison with the larger network. It writes the network, its figures, the demo trays and the evaluation page.
 
+### If you used the first version
+
+The code, the page and the API are new, and the trained networks of then are not read. In the API, `POST /predict` is now `POST /api/predict` and no longer takes a `model`; the answer can also be `something_else`. An old `history.sqlite` is not lost: this version adds its own tables next to `predictions`, but does not show what is in there.
+
 ## Data and licence
 
 The photos come from [lettuce-pallets](https://huggingface.co/datasets/LibreYOLO/lettuce-pallets), by Rinat Landman, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 1,501 photos with 19,721 pods marked by hand. Four of them come with the demo. The photos that are not trays are from Wikimedia Commons; the [list](src/lettuce/training/strangers.csv) has the author and licence of each one.
