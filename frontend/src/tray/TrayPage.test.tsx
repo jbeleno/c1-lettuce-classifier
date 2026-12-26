@@ -1,0 +1,136 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import type { Reading } from '../shared/api'
+import { answerWith, reading, refusal } from '../test-helpers'
+import { TrayPage } from './TrayPage'
+
+const places = [
+  { x: 0.2, y: 0.5, width: 0.2, height: 0.2, marked: 'Ready' },
+  { x: 0.7, y: 0.5, width: 0.2, height: 0.2, marked: 'young' },
+]
+const samples = {
+  credit: { text: 'Somebody, CC BY 4.0', link: 'https://example.org' },
+  trays: [{ file: 'one.jpg', name: 'First tray', width: 100, height: 100, boxes: places }],
+}
+
+let readTray: (form: FormData) => unknown
+
+beforeEach(() => {
+  readTray = () => ({ id: null, readings: [reading('Ready'), reading('pod', { sure: false })] })
+  answerWith((path, options) => {
+    if (path === '/samples/samples.json') return samples
+    if (path === '/samples/one.jpg') return new Blob(['photo'])
+    if (path.startsWith('/api/readings/')) {
+      return reading('Ready', { corrected: JSON.parse(options?.body as string).stage })
+    }
+    return readTray(options?.body as FormData)
+  })
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:mine', revokeObjectURL: vi.fn() }))
+  vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(200)
+  vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(100)
+  HTMLImageElement.prototype.decode = vi.fn(async () => undefined)
+  HTMLElement.prototype.setPointerCapture = vi.fn()
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+async function openOwnPhoto() {
+  render(<TrayPage />)
+  await screen.findByRole('button', { name: /^Pod 1: Ready/ })
+  await userEvent.upload(screen.getByLabelText('Use your own photo'), new File(['x'], 'mine.png', { type: 'image/png' }))
+  await screen.findByText(/Tap each pod/)
+}
+
+test('the first tray is read without touching anything, and leaves no trace', async () => {
+  const forms: FormData[] = []
+  const answer = readTray
+  readTray = (form) => (forms.push(form), answer(form))
+  render(<TrayPage />)
+  expect(await screen.findByRole('button', { name: /^Pod 1: Ready, 90.%$/ })).toBeVisible()
+  expect(screen.getByRole('button', { name: /^Pod 2: Sown, 90.%, not sure$/ })).toBeVisible()
+  expect(screen.getByText(/1 with a dashed ring/)).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Somebody, CC BY 4.0' })).toBeVisible()
+  expect(forms).toHaveLength(1)
+  expect(forms[0].get('keep')).toBe('false')
+})
+
+test('a pod of a sample shows what people said', async () => {
+  render(<TrayPage />)
+  await userEvent.click(await screen.findByRole('button', { name: /^Pod 2/ }))
+  const panel = screen.getByRole('region', { name: 'Pod 2' })
+  expect(within(panel).getByText(/said “Young”/)).toBeVisible()
+  expect(within(panel).getByText(/not sure: look at it yourself/)).toBeVisible()
+  const best = panel.querySelector<HTMLElement>('[data-best=true] .fill')
+  expect(best?.style.width).toBe('90%')
+})
+
+test('the tray that was asked for last wins, even if the other one takes longer', async () => {
+  samples.trays.push({ ...samples.trays[0], file: 'slow.jpg', name: 'Slow tray' })
+  let arrive: (response: Response) => void = () => undefined
+  const usual = globalThis.fetch
+  render(<TrayPage />)
+  await screen.findByRole('button', { name: /^Pod 1: Ready/ })
+  vi.stubGlobal('fetch', (path: string, options?: RequestInit) =>
+    path === '/samples/slow.jpg' ? new Promise<Response>((done) => (arrive = done)) : usual(path, options),
+  )
+  await userEvent.click(screen.getByRole('button', { name: /Slow tray/ }))
+  await userEvent.upload(screen.getByLabelText('Use your own photo'), new File(['x'], 'mine.png', { type: 'image/png' }))
+  await screen.findByText(/Tap each pod/)
+  await act(async () => arrive({ ok: true, blob: async () => new Blob(['late']) } as Response))
+  expect(screen.getByText(/Tap each pod/)).toBeVisible()
+  samples.trays.pop()
+})
+
+test('tapping your own photo reads that pod, and it can be corrected', async () => {
+  await openOwnPhoto()
+  readTray = () => ({ id: 1, readings: [reading('Ready')] })
+  await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
+  await screen.findByRole('button', { name: /^Pod 1: Ready, 90.%$/ })
+  await userEvent.selectOptions(screen.getByLabelText('It really is'), 'Young')
+  await waitFor(() => expect(screen.getByLabelText('It really is')).toHaveValue('young'))
+  const summary = screen.getByRole('region', { name: 'Pods at each stage' })
+  expect(within(summary).getByText('Young').closest('li')).toHaveTextContent('1')
+})
+
+test('a ring moves with the keyboard and only the last place is read', async () => {
+  await openOwnPhoto()
+  const places: { x: number }[] = []
+  readTray = (form) => {
+    places.push(JSON.parse(form.get('boxes') as string)[0])
+    return { id: 1, readings: [reading('Ready')] as Reading[] }
+  }
+  await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
+  const ring = await screen.findByRole('button', { name: /^Pod 1: Ready/ })
+  for (let i = 0; i < 5; i++) fireEvent.keyDown(ring, { key: 'ArrowRight' })
+  await waitFor(() => expect(places).toHaveLength(2))
+  expect(places[1].x).toBeCloseTo(0.55)
+  fireEvent.keyDown(ring, { key: 'Delete' })
+  expect(screen.queryByRole('button', { name: /^Pod 1/ })).toBeNull()
+})
+
+test('when the reader does not answer it says so, and it can be tried again', async () => {
+  const answer = readTray
+  readTray = () => new TypeError('Failed to fetch')
+  render(<TrayPage />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('The reader is not answering')
+  readTray = answer
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByRole('button', { name: /^Pod 1: Ready/ })).toBeVisible()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('the reason of a refusal reaches the person', async () => {
+  readTray = () => refusal(400, 'the photo is damaged or incomplete')
+  render(<TrayPage />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('The photo is damaged or incomplete')
+})
+
+test('a file that is not a photo is explained and keeps the tray', async () => {
+  render(<TrayPage />)
+  await screen.findByRole('button', { name: /^Pod 1: Ready/ })
+  HTMLImageElement.prototype.decode = vi.fn(async () => Promise.reject(new Error('no')))
+  await userEvent.upload(screen.getByLabelText('Use your own photo'), new File(['x'], 'a.png', { type: 'image/png' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('not a photo this browser can open')
+  expect(screen.getByRole('button', { name: /^Pod 1: Ready/ })).toBeVisible()
+})
