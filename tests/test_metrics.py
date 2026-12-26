@@ -1,9 +1,12 @@
 import numpy as np
+import pandas as pd
 import pytest
 from scipy.special import softmax
 
+from lettuce.model import Settings
 from lettuce.stages import ANSWERS, SOMETHING_ELSE
 from lettuce.training import measures, metrics, verdict
+from lettuce.training.folds import FOLDS
 from lettuce.training.verdict import RIGHT_WHEN_SURE, threshold
 
 CHANCE = np.random.default_rng(0)
@@ -81,3 +84,24 @@ def test_a_photo_with_weak_signs_of_every_stage_is_not_a_pod():
     assert [ANSWERS[one] for one in said] == [SOMETHING_ELSE, "young"]
     refused = settings.chances(scores[truth < 5]).argmax(axis=1) == 5
     assert refused.mean() == pytest.approx(verdict.WEAKEST_PODS, abs=0.002)
+
+
+def test_no_machine_takes_part_in_the_verdict_on_its_own_pods(monkeypatch):
+    machines = np.repeat([f"machine {i}" for i in range(20)], 10)
+    truth = np.tile(np.arange(5), 40)
+    # The first score says which pod it is, so that what each verdict was tuned with can be followed.
+    scores = np.column_stack([np.arange(200.0), np.zeros((200, 5))])
+    used = []
+
+    def tune(known, _):
+        used.append(set(known[:, 0].astype(int)))
+        return Settings("", floor=0, temperature=1, sure_from=0)
+
+    monkeypatch.setattr(verdict, "tune", tune)
+    rows = pd.DataFrame({"device": machines, "stage": truth})
+    assert verdict.tune_across_devices(scores, truth, rows).sure.all()
+    assert len(used) == FOLDS
+    judged = [set(range(200)) - known for known in used]
+    assert sorted(pod for pods in judged for pod in pods) == list(range(200))
+    for known, new in zip(used, judged, strict=True):
+        assert not set(machines[list(known)]) & set(machines[list(new)])
