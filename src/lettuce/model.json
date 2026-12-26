@@ -1,0 +1,6 @@
+{
+ "name": "mobilenet_v3_small",
+ "floor": 1.801,
+ "temperature": 0.6169,
+ "sure_from": 0.6452
+}

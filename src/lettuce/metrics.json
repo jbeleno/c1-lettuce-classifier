@@ -1,0 +1,255 @@
+{
+ "accuracy": {
+  "value": 0.9163,
+  "low": 0.9048,
+  "high": 0.927
+ },
+ "macro_f1": {
+  "value": 0.9102,
+  "low": 0.899,
+  "high": 0.9181
+ },
+ "stages": [
+  {
+   "stage": "empty_pod",
+   "pods": 1242,
+   "found": 0.9767,
+   "right": 0.9975
+  },
+  {
+   "stage": "pod",
+   "pods": 3205,
+   "found": 0.9148,
+   "right": 0.947
+  },
+  {
+   "stage": "germination",
+   "pods": 6303,
+   "found": 0.9562,
+   "right": 0.949
+  },
+  {
+   "stage": "young",
+   "pods": 4893,
+   "found": 0.8794,
+   "right": 0.926
+  },
+  {
+   "stage": "Ready",
+   "pods": 1469,
+   "found": 0.8196,
+   "right": 0.7418
+  }
+ ],
+ "confusion": [
+  {
+   "stage": "empty_pod",
+   "answers": {
+    "empty_pod": 1213,
+    "pod": 0,
+    "germination": 0,
+    "young": 0,
+    "Ready": 0,
+    "something_else": 29
+   }
+  },
+  {
+   "stage": "pod",
+   "answers": {
+    "empty_pod": 0,
+    "pod": 2932,
+    "germination": 210,
+    "young": 30,
+    "Ready": 0,
+    "something_else": 33
+   }
+  },
+  {
+   "stage": "germination",
+   "answers": {
+    "empty_pod": 2,
+    "pod": 161,
+    "germination": 6027,
+    "young": 81,
+    "Ready": 0,
+    "something_else": 32
+   }
+  },
+  {
+   "stage": "young",
+   "answers": {
+    "empty_pod": 1,
+    "pod": 2,
+    "germination": 109,
+    "young": 4303,
+    "Ready": 419,
+    "something_else": 59
+   }
+  },
+  {
+   "stage": "Ready",
+   "answers": {
+    "empty_pod": 0,
+    "pod": 1,
+    "germination": 5,
+    "young": 233,
+    "Ready": 1204,
+    "something_else": 26
+   }
+  }
+ ],
+ "calibration": [
+  {
+   "said": 0.5808,
+   "right": 0.5543
+  },
+  {
+   "said": 0.8222,
+   "right": 0.8083
+  },
+  {
+   "said": 0.8956,
+   "right": 0.9269
+  },
+  {
+   "said": 0.9189,
+   "right": 0.9667
+  },
+  {
+   "said": 0.9319,
+   "right": 0.9795
+  },
+  {
+   "said": 0.9411,
+   "right": 0.986
+  },
+  {
+   "said": 0.9487,
+   "right": 0.9848
+  },
+  {
+   "said": 0.9562,
+   "right": 0.9854
+  },
+  {
+   "said": 0.9642,
+   "right": 0.9895
+  },
+  {
+   "said": 0.9756,
+   "right": 0.9813
+  }
+ ],
+ "calibration_error": 0.0308,
+ "sure": {
+  "share": 0.9341,
+  "right": 0.9452,
+  "rest_right": 0.5062
+ },
+ "by_device": {
+  "worst_tenth": 0.8467,
+  "middle": 0.9275,
+  "best_tenth": 0.9721
+ },
+ "rows": [
+  {
+   "model": "Always the most common stage",
+   "test_accuracy": 0.3683,
+   "macro_f1": 0.1077
+  },
+  {
+   "model": "Amount of green and size of the pod",
+   "test_accuracy": 0.6941,
+   "macro_f1": 0.6706
+  },
+  {
+   "model": "This network (MobileNetV3-Small)",
+   "test_accuracy": 0.9163,
+   "macro_f1": 0.9102
+  },
+  {
+   "model": "A network 30 times larger (Swin-T)",
+   "test_accuracy": 0.924,
+   "macro_f1": 0.9182
+  }
+ ],
+ "same_devices": {
+  "accuracy": 0.9309,
+  "difference": {
+   "value": 0.0147,
+   "low": 0.0094,
+   "high": 0.0197
+  }
+ },
+ "floor": {
+  "value": -0.0042,
+  "low": -0.0056,
+  "high": -0.0029
+ },
+ "larger": {
+  "value": 0.0077,
+  "low": 0.0046,
+  "high": 0.0115
+ },
+ "strangers": [
+  {
+   "kind": "Other parts of the same machines",
+   "photos": 2506,
+   "refused": 0.9757,
+   "refused_without_floor": 0.9673,
+   "sure_of_a_stage": 0.0176
+  },
+  {
+   "kind": "Animals",
+   "photos": 15,
+   "refused": 0.8667,
+   "refused_without_floor": 0.2667,
+   "sure_of_a_stage": 0.0
+  },
+  {
+   "kind": "Lettuces outside these machines",
+   "photos": 40,
+   "refused": 0.725,
+   "refused_without_floor": 0.625,
+   "sure_of_a_stage": 0.25
+  },
+  {
+   "kind": "Other plants",
+   "photos": 82,
+   "refused": 0.7317,
+   "refused_without_floor": 0.5854,
+   "sure_of_a_stage": 0.1707
+  },
+  {
+   "kind": "People",
+   "photos": 20,
+   "refused": 0.95,
+   "refused_without_floor": 0.85,
+   "sure_of_a_stage": 0.05
+  },
+  {
+   "kind": "Things",
+   "photos": 52,
+   "refused": 0.9423,
+   "refused_without_floor": 0.7692,
+   "sure_of_a_stage": 0.0192
+  }
+ ],
+ "model": {
+  "name": "mobilenet_v3_small",
+  "megabytes": 4.0,
+  "sure_from": 0.6452,
+  "epochs": 8,
+  "larger_epochs": 5
+ },
+ "data": {
+  "source": "https://huggingface.co/datasets/LibreYOLO/lettuce-pallets",
+  "revision": "93d5508ad44f3081a880bfdd68631b83c9af6080",
+  "fingerprint": "164ab9d43af65c17017c80909204695da43e9face89546563f3517593681850f",
+  "all_pods": 19721,
+  "all_photos": 1501,
+  "pods": 17112,
+  "photos": 1254,
+  "devices": 95
+ }
+}

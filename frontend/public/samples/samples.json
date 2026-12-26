@@ -1,0 +1,439 @@
+{
+ "credit": {
+  "text": "“lettuce pallets” by Rinat Landman, CC BY 4.0",
+  "link": "https://huggingface.co/datasets/LibreYOLO/lettuce-pallets"
+ },
+ "trays": [
+  {
+   "file": "tray-1.jpg",
+   "name": "Full heads",
+   "width": 640,
+   "height": 640,
+   "boxes": [
+    {
+     "x": 0.3734,
+     "y": 0.3859,
+     "width": 0.0961,
+     "height": 0.1281,
+     "marked": "young"
+    },
+    {
+     "x": 0.2852,
+     "y": 0.168,
+     "width": 0.2625,
+     "height": 0.3297,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.525,
+     "y": 0.3625,
+     "width": 0.2586,
+     "height": 0.4242,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.307,
+     "y": 0.7359,
+     "width": 0.4461,
+     "height": 0.5141,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.7547,
+     "y": 0.2922,
+     "width": 0.0656,
+     "height": 0.0883,
+     "marked": "pod"
+    },
+    {
+     "x": 0.8914,
+     "y": 0.7969,
+     "width": 0.0773,
+     "height": 0.1672,
+     "marked": "young"
+    },
+    {
+     "x": 0.5141,
+     "y": 0.8766,
+     "width": 0.1484,
+     "height": 0.2328,
+     "marked": "pod"
+    },
+    {
+     "x": 0.5227,
+     "y": 0.5836,
+     "width": 0.1109,
+     "height": 0.1625,
+     "marked": "pod"
+    },
+    {
+     "x": 0.6852,
+     "y": 0.3891,
+     "width": 0.2047,
+     "height": 0.25,
+     "marked": "young"
+    },
+    {
+     "x": 0.7008,
+     "y": 0.575,
+     "width": 0.25,
+     "height": 0.3195,
+     "marked": "young"
+    },
+    {
+     "x": 0.407,
+     "y": 0.268,
+     "width": 0.0719,
+     "height": 0.0969,
+     "marked": "germination"
+    },
+    {
+     "x": 0.7195,
+     "y": 0.782,
+     "width": 0.343,
+     "height": 0.425,
+     "marked": "young"
+    },
+    {
+     "x": 0.7898,
+     "y": 0.3898,
+     "width": 0.0859,
+     "height": 0.15,
+     "marked": "young"
+    },
+    {
+     "x": 0.8398,
+     "y": 0.5539,
+     "width": 0.0953,
+     "height": 0.1891,
+     "marked": "young"
+    },
+    {
+     "x": 0.1602,
+     "y": 0.507,
+     "width": 0.307,
+     "height": 0.5523,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.5281,
+     "y": 0.2117,
+     "width": 0.2133,
+     "height": 0.2586,
+     "marked": "Ready"
+    }
+   ]
+  },
+  {
+   "file": "tray-2.jpg",
+   "name": "A crowded tray",
+   "width": 640,
+   "height": 640,
+   "boxes": [
+    {
+     "x": 0.2203,
+     "y": 0.275,
+     "width": 0.2211,
+     "height": 0.35,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.2555,
+     "y": 0.1414,
+     "width": 0.1727,
+     "height": 0.2703,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.7336,
+     "y": 0.2391,
+     "width": 0.1781,
+     "height": 0.2023,
+     "marked": "young"
+    },
+    {
+     "x": 0.8758,
+     "y": 0.7672,
+     "width": 0.0914,
+     "height": 0.1672,
+     "marked": "young"
+    },
+    {
+     "x": 0.8281,
+     "y": 0.5445,
+     "width": 0.2273,
+     "height": 0.3883,
+     "marked": "young"
+    },
+    {
+     "x": 0.7797,
+     "y": 0.3578,
+     "width": 0.1734,
+     "height": 0.2086,
+     "marked": "young"
+    },
+    {
+     "x": 0.1281,
+     "y": 0.7508,
+     "width": 0.2555,
+     "height": 0.4797,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.157,
+     "y": 0.4656,
+     "width": 0.2422,
+     "height": 0.4266,
+     "marked": "Ready"
+    },
+    {
+     "x": 0.6938,
+     "y": 0.5281,
+     "width": 0.1172,
+     "height": 0.2086,
+     "marked": "germination"
+    }
+   ]
+  },
+  {
+   "file": "tray-3.jpg",
+   "name": "Purple light",
+   "width": 640,
+   "height": 640,
+   "boxes": [
+    {
+     "x": 0.8625,
+     "y": 0.8484,
+     "width": 0.0977,
+     "height": 0.1641,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.7844,
+     "y": 0.4445,
+     "width": 0.0789,
+     "height": 0.1094,
+     "marked": "germination"
+    },
+    {
+     "x": 0.3062,
+     "y": 0.8828,
+     "width": 0.107,
+     "height": 0.1969,
+     "marked": "pod"
+    },
+    {
+     "x": 0.2438,
+     "y": 0.4164,
+     "width": 0.0883,
+     "height": 0.1195,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.3719,
+     "y": 0.4281,
+     "width": 0.0914,
+     "height": 0.132,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.3367,
+     "y": 0.6141,
+     "width": 0.1016,
+     "height": 0.1539,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.5234,
+     "y": 0.2977,
+     "width": 0.0797,
+     "height": 0.0953,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.5234,
+     "y": 0.4336,
+     "width": 0.0977,
+     "height": 0.1352,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.5148,
+     "y": 0.6266,
+     "width": 0.1266,
+     "height": 0.1703,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.6391,
+     "y": 0.3102,
+     "width": 0.0836,
+     "height": 0.1164,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.6633,
+     "y": 0.4461,
+     "width": 0.0969,
+     "height": 0.143,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.682,
+     "y": 0.6383,
+     "width": 0.1078,
+     "height": 0.1562,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.8297,
+     "y": 0.6312,
+     "width": 0.1008,
+     "height": 0.1477,
+     "marked": "empty_pod"
+    },
+    {
+     "x": 0.5312,
+     "y": 0.8203,
+     "width": 0.2523,
+     "height": 0.3531,
+     "marked": "young"
+    },
+    {
+     "x": 0.7461,
+     "y": 0.3203,
+     "width": 0.0703,
+     "height": 0.0969,
+     "marked": "germination"
+    },
+    {
+     "x": 0.3969,
+     "y": 0.2625,
+     "width": 0.0836,
+     "height": 0.1391,
+     "marked": "germination"
+    }
+   ]
+  },
+  {
+   "file": "tray-4.jpg",
+   "name": "Young plants",
+   "width": 640,
+   "height": 640,
+   "boxes": [
+    {
+     "x": 0.757,
+     "y": 0.4453,
+     "width": 0.0742,
+     "height": 0.1031,
+     "marked": "pod"
+    },
+    {
+     "x": 0.7109,
+     "y": 0.8812,
+     "width": 0.1164,
+     "height": 0.2,
+     "marked": "germination"
+    },
+    {
+     "x": 0.3555,
+     "y": 0.2703,
+     "width": 0.1172,
+     "height": 0.1484,
+     "marked": "young"
+    },
+    {
+     "x": 0.3266,
+     "y": 0.3961,
+     "width": 0.1453,
+     "height": 0.1977,
+     "marked": "young"
+    },
+    {
+     "x": 0.2555,
+     "y": 0.8391,
+     "width": 0.1898,
+     "height": 0.3008,
+     "marked": "young"
+    },
+    {
+     "x": 0.6094,
+     "y": 0.2812,
+     "width": 0.1125,
+     "height": 0.1562,
+     "marked": "young"
+    },
+    {
+     "x": 0.7125,
+     "y": 0.3133,
+     "width": 0.0641,
+     "height": 0.1062,
+     "marked": "young"
+    },
+    {
+     "x": 0.6352,
+     "y": 0.4117,
+     "width": 0.1367,
+     "height": 0.175,
+     "marked": "young"
+    },
+    {
+     "x": 0.675,
+     "y": 0.5828,
+     "width": 0.1641,
+     "height": 0.225,
+     "marked": "young"
+    },
+    {
+     "x": 0.2984,
+     "y": 0.6125,
+     "width": 0.0977,
+     "height": 0.1539,
+     "marked": "pod"
+    },
+    {
+     "x": 0.2484,
+     "y": 0.2969,
+     "width": 0.0867,
+     "height": 0.1164,
+     "marked": "young"
+    },
+    {
+     "x": 0.2078,
+     "y": 0.4211,
+     "width": 0.0859,
+     "height": 0.1258,
+     "marked": "young"
+    },
+    {
+     "x": 0.1578,
+     "y": 0.5898,
+     "width": 0.0953,
+     "height": 0.1672,
+     "marked": "young"
+    },
+    {
+     "x": 0.1,
+     "y": 0.8016,
+     "width": 0.1016,
+     "height": 0.1992,
+     "marked": "young"
+    },
+    {
+     "x": 0.8117,
+     "y": 0.5898,
+     "width": 0.0906,
+     "height": 0.1477,
+     "marked": "young"
+    },
+    {
+     "x": 0.8617,
+     "y": 0.8047,
+     "width": 0.0844,
+     "height": 0.2078,
+     "marked": "young"
+    }
+   ]
+  }
+ ]
+}

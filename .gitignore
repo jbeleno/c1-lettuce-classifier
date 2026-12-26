@@ -1,37 +1,20 @@
 .venv/
 __pycache__/
-*.pyc
-.DS_Store
-.env
-.env.local
-
-# Data — large, regenerable
-data/raw/
-data/processed/
-data/splits/*.csv
-!data/splits/.gitkeep
-
-# Model artifacts
-models_saved/
-
-# Reports
-reports/
-
-# Editor
-.vscode/
-.idea/
-
-# Cache
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+.DS_Store
+.vscode/
+.idea/
+.env
 
-# Backup archives (e.g. models_cnns.tar.gz)
-*.tar.gz
+# Photos, crops and folds that `make reproduce` downloads and keeps
+data/
 
-# Frontend
+# Readings of the photos you open
+*.sqlite
+
 frontend/node_modules/
 frontend/dist/
-frontend/.vite/
-
-# Local prediction history
-*.sqlite
+frontend/coverage/
