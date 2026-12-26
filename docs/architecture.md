@@ -42,6 +42,8 @@ flowchart LR
 - **The person marks the pods.** The network reads pods, it does not look for them: the demo trays bring
   the boxes of the dataset, and in your own photo you tap them.
 - **Photos are never written to disk.** The history keeps the name, a fingerprint, where the pod was and the answer.
+- **One row per pod.** If its ring is moved or removed, what was read there leaves the history, unless a person
+  had corrected it.
 - **It only answers to this computer.** It has no users or passwords, so `lettuce serve` listens on
   `127.0.0.1` and refuses requests that come from other websites.
 

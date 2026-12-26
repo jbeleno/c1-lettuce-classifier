@@ -109,6 +109,46 @@ test('a ring moves with the keyboard and only the last place is read', async () 
   expect(screen.queryByRole('button', { name: /^Pod 1/ })).toBeNull()
 })
 
+test('the history keeps one reading per pod, wherever its ring went', async () => {
+  await openOwnPhoto()
+  const kept = new Set<number>()
+  const usual = globalThis.fetch
+  vi.stubGlobal('fetch', (path: string, options?: RequestInit) => {
+    if (options?.method !== 'DELETE') return usual(path, options)
+    kept.delete(Number(path.split('/').at(-1)))
+    return Promise.resolve(new Response(null, { status: 204 }))
+  })
+  readTray = () => {
+    const id = Math.max(0, ...kept) + 1
+    kept.add(id)
+    return { id, readings: [reading('Ready', { id })] }
+  }
+  await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
+  const ring = await screen.findByRole('button', { name: /^Pod 1: Ready/ })
+  fireEvent.keyDown(ring, { key: 'ArrowRight' })
+  await waitFor(() => expect(kept).toEqual(new Set([2, 3])))
+  fireEvent.keyDown(screen.getByRole('button', { name: /^Pod 1/ }), { key: 'Delete' })
+  await waitFor(() => expect(kept).toEqual(new Set([2])))
+})
+
+test('an answer that arrives after its ring moved leaves the history too', async () => {
+  await openOwnPhoto()
+  const usual = globalThis.fetch
+  const removed: string[] = []
+  let arrive: (response: Response) => void = () => undefined
+  vi.stubGlobal('fetch', (path: string, options?: RequestInit) => {
+    if (options?.method !== 'DELETE') return new Promise<Response>((done) => (arrive = done))
+    removed.push(path)
+    return Promise.resolve(new Response(null, { status: 204 }))
+  })
+  await userEvent.click(screen.getByRole('button', { name: 'Add a ring in the middle' }))
+  fireEvent.keyDown(screen.getByRole('button', { name: /^Pod 1/ }), { key: 'ArrowRight' })
+  await act(async () => arrive(new Response(JSON.stringify({ id: 7, readings: [reading('Ready', { id: 7 })] }))))
+  expect(removed).toEqual(['/api/readings/7'])
+  vi.stubGlobal('fetch', usual)
+})
+
 test('when the reader does not answer it says so, and it can be tried again', async () => {
   const answer = readTray
   readTray = () => new TypeError('Failed to fetch')

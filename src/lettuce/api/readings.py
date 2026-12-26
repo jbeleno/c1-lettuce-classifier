@@ -91,12 +91,29 @@ def read_tray(
     return TrayOut(id=tray.id, readings=[ReadingOut.of(row) for row in tray.readings])
 
 
-@router.patch("/readings/{reading}")
-def correct(reading: ReadingId, correction: Correction, database: Database) -> ReadingOut:
-    """Keeps what the pod really was. Send null to take it back."""
+def _kept(reading: ReadingId, database: Database) -> PodReading:
     row = database.get(PodReading, reading)
     if row is None:
         raise HTTPException(404, "there is no such reading")
+    return row
+
+
+Kept = Annotated[PodReading, Depends(_kept)]
+
+
+@router.patch("/readings/{reading}")
+def correct(row: Kept, correction: Correction, database: Database) -> ReadingOut:
+    """Keeps what the pod really was. Send null to take it back."""
     row.corrected = correction.stage
     database.commit()
     return ReadingOut.of(row)
+
+
+@router.delete("/readings/{reading}", status_code=204)
+def take_out(row: Kept, database: Database) -> None:
+    """Takes out of the history a reading of a place where there was no pod."""
+    tray = row.tray
+    tray.readings.remove(row)
+    if not tray.readings:
+        database.delete(tray)
+    database.commit()

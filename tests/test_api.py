@@ -1,5 +1,7 @@
 import csv
 import json
+import sqlite3
+from contextlib import closing
 from io import StringIO
 
 import pytest
@@ -94,6 +96,21 @@ def test_a_correction_must_be_a_stage_of_a_reading_that_exists(client, tray_phot
     assert client.patch("/api/readings/9", json={"stage": "young"}).status_code == 404
     reading = send(client, tray_photo).json()["readings"][0]["id"]
     assert client.patch(f"/api/readings/{reading}", json={"stage": "tree"}).status_code == 422
+
+
+def test_a_reading_can_be_taken_out_and_its_photo_goes_with_the_last_one(
+    pods, tmp_path, tray_photo
+):
+    kept = tmp_path / "history.sqlite"
+    site = create_site(f"sqlite:///{kept}", pods, tmp_path)
+    with TestClient(site, base_url="http://localhost") as client:
+        first, second = (r["id"] for r in send(client, tray_photo).json()["readings"])
+        assert client.delete(f"/api/readings/{first}").status_code == 204
+        assert [row["id"] for row in client.get("/api/history").json()] == [second]
+        assert client.delete(f"/api/readings/{second}").status_code == 204
+        assert client.delete(f"/api/readings/{second}").status_code == 404
+    with closing(sqlite3.connect(kept)) as database:
+        assert database.execute("select count(*) from trays").fetchone() == (0,)
 
 
 def test_an_id_that_no_database_can_hold_is_turned_away(client):

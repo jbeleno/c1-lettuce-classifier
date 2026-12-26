@@ -29,6 +29,7 @@ async function ask<T>(path: string, options?: RequestInit): Promise<T> {
     if (cause instanceof DOMException && cause.name === 'AbortError') throw cause
     throw new Error('The reader is not answering. Is it still running?', { cause })
   }
+  if (response.status === 204) return undefined as T
   if (response.ok) return response.json() as Promise<T>
   const body = (await response.json().catch(() => null)) as { detail?: unknown } | null
   const reason = typeof body?.detail === 'string' ? body.detail : `error ${response.status}`
@@ -47,6 +48,8 @@ export function correct(reading: number, stage: Stage | null): Promise<Reading> 
   const headers = { 'Content-Type': 'application/json' }
   return ask(`/readings/${reading}`, { method: 'PATCH', headers, body: JSON.stringify({ stage }) })
 }
+
+export const takeOut = (reading: number): Promise<void> => ask(`/readings/${reading}`, { method: 'DELETE' })
 
 export function getHistory(label: Answer | '', before?: number): Promise<HistoryRow[]> {
   const query = new URLSearchParams({ limit: '50' })
