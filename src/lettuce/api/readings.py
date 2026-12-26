@@ -18,7 +18,7 @@ from lettuce.image import UnreadablePhotoError, open_photo
 router = APIRouter()
 MOST_BYTES: Final = 15 * 1024 * 1024
 MOST_PODS: Final = 100
-# A photo of 50 million pixels takes some 400 MB while it is open. The rest wait for their turn.
+# A large photo takes hundreds of megabytes while it is open, so the rest wait for their turn.
 OPEN_AT_ONCE: Final = 2
 TURNS: Final = BoundedSemaphore(OPEN_AT_ONCE)
 WHOLE: Final = BoxIn(x=0.5, y=0.5, width=1, height=1)
