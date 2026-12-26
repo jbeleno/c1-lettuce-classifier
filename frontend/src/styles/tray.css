@@ -30,6 +30,12 @@
   width: 100%;
 }
 
+/* White, as the reader sees what is transparent. */
+.photo img,
+.close-up {
+  background-color: #fff;
+}
+
 .photo img {
   display: block;
   width: 100%;

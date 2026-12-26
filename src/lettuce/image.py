@@ -25,11 +25,21 @@ def open_photo(content: bytes) -> Image.Image:
             raise UnreadablePhotoError("the photo has more than 50 million pixels")
         if min(photo.size) < SMALLEST_SIDE:
             raise UnreadablePhotoError(f"the photo is smaller than {SMALLEST_SIDE} pixels")
-        return ImageOps.exif_transpose(photo).convert("RGB")
+        return _on_white(ImageOps.exif_transpose(photo))
     except (UnidentifiedImageError, Image.DecompressionBombError) as error:
         raise UnreadablePhotoError("the file is not a photo that can be opened") from error
     except (OSError, SyntaxError) as error:
         raise UnreadablePhotoError("the photo is damaged or incomplete") from error
+
+
+def _on_white(photo: Image.Image) -> Image.Image:
+    """Without this, what a transparent area hides would be read, and nobody can see it."""
+    if not photo.has_transparency_data:
+        return photo.convert("RGB")
+    layers = photo.convert("RGBA")
+    paper = Image.new("RGB", photo.size, "white")
+    paper.paste(layers, mask=layers.getchannel("A"))
+    return paper
 
 
 def to_pixels(photo: Image.Image) -> npt.NDArray[np.uint8]:

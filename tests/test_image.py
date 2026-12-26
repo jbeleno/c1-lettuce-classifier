@@ -24,6 +24,14 @@ def test_every_kind_of_photo_becomes_three_colours(mode):
     assert open_photo(as_file(Image.new(mode, (30, 30)), "PNG")).mode == "RGB"
 
 
+def test_what_a_transparent_area_hides_is_not_read():
+    hidden = Image.new("RGBA", (30, 30), (0, 200, 0, 0))
+    hidden.paste((200, 0, 0, 255), (0, 0, 15, 30))
+    photo = open_photo(as_file(hidden, "PNG"))
+    assert photo.getpixel((5, 5)) == (200, 0, 0)
+    assert photo.getpixel((25, 5)) == (255, 255, 255)
+
+
 @pytest.mark.parametrize(
     ("content", "reason"),
     [
