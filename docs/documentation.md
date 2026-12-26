@@ -28,6 +28,14 @@ abstract: |
   code, and a full test suite (24 cases).
 ---
 
+> **Corrections, December 2026.** This is the report delivered for the course in May 2026; it describes the code at commit [`47e7676`](https://github.com/jbeleno/c1-lettuce-classifier/tree/47e7676). Measuring again found that some things in it do not hold:
+>
+> 1. **The order of the stages is wrong.** `pod` is not “full vegetative growth”: it is a plug that has been sown and shows nothing yet, the step between `empty_pod` and `germination`. What the report says of the `young → pod` and `pod → Ready` boundaries does not apply.
+> 2. **The split does leak.** Grouping by photo is not enough, because the same camera takes the same plants every few hours. With whole machines on one side or the other, the small network goes from 93.5 % to 92.1 % ([evaluation](evaluation.md)).
+> 3. **The confidence was not adjusted**, and any photo at all was given a stage. Now there is a limit from which it says it is sure, and a sixth answer for what is not a pod.
+>
+> The current tool is described in the [README](../README.md) and in [architecture.md](architecture.md).
+
 \newpage
 
 # 1. Introduction

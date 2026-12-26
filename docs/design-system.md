@@ -1,5 +1,7 @@
 # Design System — Hydroponic Lettuce Classifier
 
+> This describes the dashboard delivered for the course, at commit [`47e7676`](https://github.com/jbeleno/c1-lettuce-classifier/tree/47e7676). The current page keeps its styles in [`frontend/src/styles`](../frontend/src/styles).
+
 > **Direction.** A precision-instrument dashboard for hydroponic monitoring.
 > Cards look like sensor readouts; class labels behave like vegetation
 > indicators; probabilities read like a control panel. The interface stays

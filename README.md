@@ -1,174 +1,55 @@
-# C1 — Hydroponic Lettuce Growth-Stage Classifier
+# Lettuce stage reader
 
-[![CI](https://github.com/jbeleno/c1-lettuce-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/jbeleno/c1-lettuce-classifier/actions/workflows/ci.yml)
+Open the photo of a hydroponic tray and it tells you, pod by pod, which ones are empty, sown, sprouting, young or ready to pick. It also says which ones it is not sure about. It runs on your computer, without a graphics card, and the photos are never stored.
 
-University course project (USCO BEINSOF52, Artificial Intelligence — 2026).
-Image-classification pipeline that labels individual hydroponic lettuce pods
-into one of five growth stages: `empty_pod`, `germination`, `young`, `pod`,
-`Ready`. Five backbones are compared (MobileNetV3, EfficientNet-B0, ResNet50,
-ViT-B/16, Swin-Tiny) plus a heterogeneous soft-voting ensemble.
+![The page: a tray with a ring on every pod, and how many there are of each stage](docs/img/demo.jpg)
 
-**Authors:** Jesús Beleño · Juan Forero
+## Try it
 
----
-
-## Deliverables (for the grading committee)
-
-The full set of artifacts is committed under [docs/exports/](docs/exports/):
-
-| File | Format | Pages / size | Purpose |
-|---|---|---|---|
-| [docs/exports/documentation.pdf](docs/exports/documentation.pdf) | PDF | 24 pages · 1.1 MB | **Main written report.** 15 sections in English covering the rubric (Introduction, Problem, Objectives, State of the Art, Requirements, Use Cases, ER + Data Dictionary, Class Diagrams, GUI Mockups, API Catalogue, Testing, Model Architecture, Results, Future Work, References). |
-| [docs/exports/slides.pdf](docs/exports/slides.pdf) | PDF | 13 slides · 432 KB | **Presentation deck** for the oral defense (English, 16:9, slate-900 visual identity). |
-| [docs/exports/slides.pptx](docs/exports/slides.pptx) | PPTX | 13 slides · 200 KB | **Same deck, editable** in Keynote / PowerPoint / LibreOffice Impress. |
-
-To open all three at once on macOS:
-
-```bash
-open docs/exports/documentation.pdf docs/exports/slides.pdf docs/exports/slides.pptx
-```
-
-To rebuild any of them from sources:
-
-```bash
-make docs-pdf     # documentation.md  → docs/exports/documentation.pdf
-make slides       # scripts/build_slides.py → docs/exports/slides.{pptx,pdf}
-make diagrams     # PlantUML → docs/diagrams/png/*.png (used by both)
-```
-
-The supporting Markdown source for the document is [docs/documentation.md](docs/documentation.md);
-the design-system specification is [docs/design-system.md](docs/design-system.md).
-
----
-
-## Quick start (laptop)
-
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/), `make` and Node 24
-for the dashboard. uv downloads the right Python by itself.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), Node 24 and `make`. The trained network comes with the code (4.0 MB).
 
 ```bash
 git clone https://github.com/jbeleno/c1-lettuce-classifier.git
 cd c1-lettuce-classifier
-make install                    # dependencies, pinned by uv.lock
-cp .env.example .env
-make test                       # 16 pass; 13 need the dataset and are skipped until you have it
+make demo                       # http://localhost:8000
 ```
 
-**The images and the trained weights are not in the repo**, so to get predictions you train first.
-Put a Roboflow *multi-label classification* export with the five classes in the folder
-`RAW_DATASET_PATH` points to (in `.env`), and then:
+It opens with four trays from machines that the network never saw. In your own photo you tap each pod, because the network reads pods but does not look for them. If port 8000 is taken, `make demo PORT=8010`.
 
-```bash
-make data                       # ingest + preprocess + 70/15/15 split + balance + report
-make train-mobilenet            # the lightest one; `make train-all` for the 5 models + ensemble
-make eval-all                   # comparison tables
+- **Correct it.** If a pod is something else, say so in “It really is”. The history keeps both answers.
+- **Take it with you.** The history downloads as CSV.
+- **Without the page.** `uv run lettuce read pod.jpg` reads photos that show a single pod.
 
-export DATABASE_URL=sqlite:///history.sqlite   # or fill in POSTGRES_DSN in .env to use PostgreSQL
-make backend                    # FastAPI on http://127.0.0.1:8000/docs
-make frontend-install && make frontend  # React dashboard on http://localhost:5173
-```
+## How right it is
 
-`make cv CV_MODEL=resnet50` runs the K-fold cross-validation.
-
-## Quick start (Ubuntu workstation with a CUDA GPU)
-
-The lab workstation has an RTX 2090. The training stack auto-detects CUDA
-and turns on fp16 mixed precision — no flag needed.
-
-```bash
-# Prereqs (one-time): system NVIDIA driver + uv
-curl -LsSf https://astral.sh/uv/install.sh | sh
-nvidia-smi   # confirm the driver sees the card
-
-# Project
-git clone <repo-url> && cd c1-lettuce-classifier
-make install                       # uv resolves CUDA wheels for torch + TF
-
-# Put the Roboflow folder somewhere and point .env at it
-cp .env.example .env
-# edit RAW_DATASET_PATH= ...
-
-make data
-make train-all
-make eval-all
-```
-
-Knobs you'll want to tune in `.env` on a workstation vs a laptop:
-
-| Var | Laptop | Workstation |
+| Way to answer | Right | Macro-F1 |
 |---|---|---|
-| `BATCH_SIZE` | 16-32 | 64-128 |
-| `NUM_WORKERS` | 2-4 | 8-16 |
-| `TF_HEAD_EPOCHS` | 12 | 20 |
-| `TF_FINE_TUNE_EPOCHS` | 4 | 8 |
-| `TORCH_EPOCHS` | 8 | 12 |
-| `MIXED_PRECISION` | auto | auto |
+| Always the most common stage | 36.8 % | 0.108 |
+| Amount of green and size of the pod | 69.4 % | 0.671 |
+| **This network** (MobileNetV3-Small, 0.9 M weights) | **91.6 %** [90.5 – 92.7] | **0.910** |
+| One 30 times larger (Swin-T) | 92.4 % | 0.918 |
 
-Set `MIXED_PRECISION=0` to force float32 everywhere — useful on CPU-only
-boxes or when debugging numerical issues.
+Measured on 17,112 pods from 95 machines, none of them on both sides. When it says it is sure, in 93 % of the pods, it is right on 94.5 % of them; in the rest, on 51 %: those are the ones with a dashed ring. The most common mistake is taking a young plant for a ready one.
 
-## Hold-out split vs K-fold CV
+With 169 photos of animals, people, things and other plants, it says that 83 % are not a pod and is sure of a stage in 9 %. The first version gave all of them a stage.
 
-Two independent evaluations, on purpose:
+Details, by stage and by machine: [evaluation](docs/evaluation.md). What it is for and what it is not for: [model card](docs/model-card.md).
 
-- **Hold-out (70/15/15)** — feeds `make train-all`, `make eval-all`, and the
-  FastAPI backend. Produces the *final* models that go to `models_saved/`
-  and serve predictions through the API.
-- **K-fold CV** — reads `data/processed/all.csv` (the union of all splits)
-  and runs 5 stratified, group-aware folds. Reports mean ± std per metric
-  to `reports/cv_<model>/`. Doesn't touch `models_saved/`.
+> **The first version announced 93.9 %, and part of that was memory.** It separated training and test by photo, but the same camera takes the same plants every few hours, so near copies of the test pods were in training. Separating by photo, this network gets 93.1 %; separating by machine, 91.6 %. It also described the `pod` stage as “full vegetative growth” when it is the opposite: a plug that has been sown and shows nothing yet.
 
-Both use `SPLIT_SEED=42` and both group by `source_frame` to prevent crops
-from the same original image leaking across partitions.
+## Working on it
 
-## Two-layer class balancing
-
-```
-data/splits/train.csv         →  balance.py  →  data/splits/train_balanced.csv
-14,088 rows · 5 imbalanced               23,565 rows · 4,713 per class
-                                              ▼
-                                       trainer reads the
-                                       balanced CSV by default
-                                              +
-                                       class_weight="balanced"
-                                       still applied as a
-                                       safety net in the loss
+```bash
+./check.sh          # everything that has to pass: lint, types, tests, coverage and the page
+make reproduce      # downloads the photos (115 MB), trains, measures and writes model and report
 ```
 
-`balance.py` writes a physically balanced training set;
-`class_weight` reweights the loss as a second layer.
-Val and test are never balanced — they stay representative of production.
+[How it is organised and why](docs/architecture.md). `make reproduce` takes about three hours on an Apple laptop, most of it on the comparison with the larger network. It writes the network, its figures, the demo trays and the evaluation page.
 
-## Layout
+## Data and licence
 
-```
-src/
-  data/        ingest, preprocess, group-aware split, balance, class report
-  models/      one file per backbone + base libs + ensemble
-  cv.py        K-fold cross-validation
-  inference.py unified predict(image, model_name) -> Prediction
-  evaluate_all.py
-backend/       FastAPI + SQLAlchemy + Postgres (predict / history / metrics)
-frontend/     React + Vite + TS + Tailwind (predict / history / metrics / models)
-tests/        pytest (29 cases — data leakage, splits, balance, API, CV)
-docs/         documentation source + PlantUML diagrams + mockups + exports
-scripts/      build_slides.py (python-pptx)
-```
+The photos come from [lettuce-pallets](https://huggingface.co/datasets/LibreYOLO/lettuce-pallets), by Rinat Landman, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 1,501 photos with 19,721 pods marked by hand. Four of them come with the demo. The photos that are not trays are from Wikimedia Commons; the [list](src/lettuce/training/strangers.csv) has the author and licence of each one.
 
-## What's implemented
+## Course submission
 
-- 70/15/15 split with group-aware stratification (no leakage).
-- Reproducibility CSVs for every split.
-- **Two-layer class balancing** — sample-level (oversampling → `train_balanced.csv`)
-  + loss-level (`class_weight="balanced"`).
-- Augmentation pipeline (flip, rotation, brightness, contrast, zoom).
-- ≥ 3 models — actually 5 + ensemble.
-- Mixed precision when running on CUDA.
-- Two-phase fine-tune for the CNN backbones; end-to-end for transformers.
-- K-fold cross-validation (5 folds, group-aware).
-- Per-class precision / recall / F1 + confusion matrix.
-- Model serialization (`model.keras` for TF, `model.pt` for Torch).
-- Strict separation between training and inference code.
-- FastAPI backend with PostgreSQL persistence (4 endpoints + `/healthz`).
-- React front-end with webcam capture and pre-prediction crop tool.
-- Test suite of 29 cases; 13 of them check the dataset itself.
+This was component C1 of Artificial Intelligence (BEINSOF52) at Universidad Surcolombiana, 2026, by **Jesús Beleño** and **Juan Forero**. What was delivered is in [`docs/exports/`](docs/exports/): the [report](docs/exports/documentation.pdf), the [slides](docs/exports/slides.pdf) and their [editable version](docs/exports/slides.pptx). They describe the code at commit [`47e7676`](https://github.com/jbeleno/c1-lettuce-classifier/tree/47e7676), with five networks and an ensemble; its [source](docs/documentation.md) says at the top what does not hold any more.
