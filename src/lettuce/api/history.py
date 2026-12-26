@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from lettuce.api.dependencies import Database
 from lettuce.api.schemas import Answer, HistoryRow
-from lettuce.api.storage import PodReading
+from lettuce.api.storage import LARGEST_ID, PodReading
 
 router = APIRouter(prefix="/history")
 COLUMNS: Final = (
@@ -56,7 +56,9 @@ def _find(
 def list_readings(
     database: Database,
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
-    before: Annotated[int | None, Query(description="Only readings older than this id")] = None,
+    before: Annotated[
+        int | None, Query(le=LARGEST_ID, description="Only readings older than this id")
+    ] = None,
     label: Answer | None = None,
     corrected: bool | None = None,
 ) -> list[HistoryRow]:

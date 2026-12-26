@@ -96,6 +96,22 @@ def test_a_correction_must_be_a_stage_of_a_reading_that_exists(client, tray_phot
     assert client.patch(f"/api/readings/{reading}", json={"stage": "tree"}).status_code == 422
 
 
+def test_an_id_that_no_database_can_hold_is_turned_away(client):
+    beyond = 2**31
+    assert client.patch(f"/api/readings/{beyond}", json={"stage": "young"}).status_code == 422
+    assert client.get("/api/history", params={"before": beyond}).status_code == 422
+
+
+def test_a_file_name_loses_what_postgresql_cannot_keep(client, tray_photo):
+    head = b'--x\r\ncontent-disposition: form-data; name="file"; filename="a\0b.jpg"\r\n\r\n'
+    client.post(
+        "/api/predict",
+        content=head + as_file(tray_photo) + b"\r\n--x--\r\n",
+        headers={"content-type": "multipart/form-data; boundary=x"},
+    )
+    assert client.get("/api/history").json()[0]["image_filename"] == "ab.jpg"
+
+
 def test_the_history_as_a_file(client, tray_photo):
     send(client, tray_photo, name="=cmd|calc.jpg")
     answer = client.get("/api/history.csv", params={"label": "Ready"})

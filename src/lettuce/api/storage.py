@@ -12,6 +12,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.pool import StaticPool
 
 DEFAULT: Final = "sqlite:///history.sqlite"
+LARGEST_ID: Final = 2**31 - 1
+"""What fits in an id of PostgreSQL."""
 
 
 class Base(DeclarativeBase):

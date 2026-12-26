@@ -5,12 +5,12 @@ import json
 from collections.abc import Sequence
 from typing import Annotated, Final
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, UploadFile
 from pydantic import TypeAdapter, ValidationError
 
 from lettuce.api.dependencies import Database, Pods
 from lettuce.api.schemas import BoxIn, Correction, ReadingOut, TrayOut
-from lettuce.api.storage import PodReading, Tray
+from lettuce.api.storage import LARGEST_ID, PodReading, Tray
 from lettuce.boxes import Box, cut
 from lettuce.image import UnreadablePhotoError, open_photo
 
@@ -19,6 +19,7 @@ MOST_BYTES: Final = 15 * 1024 * 1024
 MOST_PODS: Final = 100
 WHOLE: Final = BoxIn(x=0.5, y=0.5, width=1, height=1)
 BOXES: Final = TypeAdapter(list[BoxIn])
+ReadingId = Annotated[int, Path(le=LARGEST_ID)]
 
 
 def _boxes(boxes: Annotated[str, Form(description="JSON list of boxes")]) -> list[BoxIn]:
@@ -42,7 +43,7 @@ def _read(photo: UploadFile, boxes: Sequence[BoxIn], pods: Pods) -> Tray:
     answers = pods.read([cut(image, Box(b.x, b.y, b.width, b.height)) for b in boxes])
     return Tray(
         sha256=hashlib.sha256(content).hexdigest(),
-        filename=(photo.filename or "")[:255] or None,
+        filename=(photo.filename or "").replace("\0", "")[:255] or None,
         width=image.width,
         height=image.height,
         readings=[
@@ -91,7 +92,7 @@ def read_tray(
 
 
 @router.patch("/readings/{reading}")
-def correct(reading: int, correction: Correction, database: Database) -> ReadingOut:
+def correct(reading: ReadingId, correction: Correction, database: Database) -> ReadingOut:
     """Keeps what the pod really was. Send null to take it back."""
     row = database.get(PodReading, reading)
     if row is None:
