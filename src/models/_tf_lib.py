@@ -6,7 +6,6 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import asdict, dataclass
-from pathlib import Path
 from typing import Callable
 
 import numpy as np
@@ -18,7 +17,6 @@ from sklearn.utils.class_weight import compute_class_weight
 from src.config import (
     BATCH_SIZE,
     CLASSES,
-    CLASS_COLORS,
     IMG_SIZE,
     MIXED_PRECISION,
     MODELS_DIR,

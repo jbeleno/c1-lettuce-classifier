@@ -192,7 +192,7 @@ def _run_fold_torch(
     from sklearn.utils.class_weight import compute_class_weight
     from torch.utils.data import DataLoader
 
-    from src.config import IMG_SIZE, NUM_WORKERS
+    from src.config import NUM_WORKERS
     from src.models._torch_lib import (
         LettuceDataset,
         _eval_transforms,

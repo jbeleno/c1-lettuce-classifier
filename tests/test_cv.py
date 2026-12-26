@@ -1,7 +1,6 @@
 """Light tests for the CV module. Heavy training runs are not exercised here;
 those belong to a smoke `make cv-smoke` invocation."""
 import numpy as np
-import pandas as pd
 import pytest
 
 from src.cv import CVConfig, MODELS, _fold_metrics, _summarise, _write_markdown

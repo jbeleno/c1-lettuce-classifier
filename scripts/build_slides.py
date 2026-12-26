@@ -552,8 +552,8 @@ def slide_frontend(prs, page, total):
     for label, p, color in bars:
         _text(s, rc_x, by, Inches(1.0), Inches(0.22),
               label, size=8, color=INK_3 if p < 0.5 else color, font=FONT_MONO)
-        track = _add_rect(s, rc_x + Inches(1.05), by + Inches(0.05),
-                          max_bar, Emu(2 * 9525), SURFACE_INS)
+        _add_rect(s, rc_x + Inches(1.05), by + Inches(0.05),
+                  max_bar, Emu(2 * 9525), SURFACE_INS)
         if p > 0.001:
             w = Emu(int(max_bar * max(p, 0.005)))
             _add_rect(s, rc_x + Inches(1.05), by + Inches(0.05), w,

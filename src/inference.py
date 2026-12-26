@@ -11,7 +11,6 @@ import json
 import logging
 import os
 from dataclasses import dataclass
-from pathlib import Path
 from threading import RLock
 from typing import Callable
 

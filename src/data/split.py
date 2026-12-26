@@ -4,7 +4,6 @@ in train and the other half in test would be leakage."""
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold

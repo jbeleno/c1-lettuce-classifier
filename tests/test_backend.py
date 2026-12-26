@@ -1,7 +1,6 @@
 """API contract tests. Use SQLite to avoid needing Postgres for CI."""
 import io
 import os
-from pathlib import Path
 
 import pytest
 

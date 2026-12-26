@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 from PIL import Image
 
 from src.inference import _to_array, REGISTRY, available_models
