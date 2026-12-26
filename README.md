@@ -1,5 +1,7 @@
 # C1 — Hydroponic Lettuce Growth-Stage Classifier
 
+[![CI](https://github.com/jbeleno/c1-lettuce-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/jbeleno/c1-lettuce-classifier/actions/workflows/ci.yml)
+
 University course project (USCO BEINSOF52, Artificial Intelligence — 2026).
 Image-classification pipeline that labels individual hydroponic lettuce pods
 into one of five growth stages: `empty_pod`, `germination`, `young`, `pod`,
@@ -41,17 +43,32 @@ the design-system specification is [docs/design-system.md](docs/design-system.md
 
 ## Quick start (laptop)
 
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), `make` and Node 24
+for the dashboard. uv downloads the right Python by itself.
+
 ```bash
-make install
-cp .env.example .env            # tweak knobs if needed
+git clone https://github.com/jbeleno/c1-lettuce-classifier.git
+cd c1-lettuce-classifier
+make install                    # dependencies, pinned by uv.lock
+cp .env.example .env
+make test                       # 16 pass; 13 need the dataset and are skipped until you have it
+```
+
+**The images and the trained weights are not in the repo**, so to get predictions you train first.
+Put a Roboflow *multi-label classification* export with the five classes in the folder
+`RAW_DATASET_PATH` points to (in `.env`), and then:
+
+```bash
 make data                       # ingest + preprocess + 70/15/15 split + balance + report
-make train-all                  # all 5 models + ensemble (long; better on a GPU box)
+make train-mobilenet            # the lightest one; `make train-all` for the 5 models + ensemble
 make eval-all                   # comparison tables
-make cv MODEL=resnet50          # K-fold CV (Topic 3, robustness check)
+
+export DATABASE_URL=sqlite:///history.sqlite   # or fill in POSTGRES_DSN in .env to use PostgreSQL
 make backend                    # FastAPI on http://127.0.0.1:8000/docs
 make frontend-install && make frontend  # React dashboard on http://localhost:5173
-make test                       # 29/29 cases
 ```
+
+`make cv CV_MODEL=resnet50` runs the K-fold cross-validation.
 
 ## Quick start (Ubuntu workstation with a CUDA GPU)
 
@@ -154,4 +171,4 @@ scripts/      build_slides.py (python-pptx)
 - Strict separation between training and inference code.
 - FastAPI backend with PostgreSQL persistence (4 endpoints + `/healthz`).
 - React front-end with webcam capture and pre-prediction crop tool.
-- Full test suite — 29 cases all green.
+- Test suite of 29 cases; 13 of them check the dataset itself.
